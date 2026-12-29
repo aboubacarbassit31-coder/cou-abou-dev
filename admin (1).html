@@ -1,0 +1,24 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="style.css"><title>Tableau de bord</title></head><body>
+<header><h1>Tableau de bord</h1></header><main>
+<section id="login"><input id="mail" type="email" placeholder="E-mail"><input id="mdp" type="password" placeholder="Mot de passe"><button id="co">Se connecter</button><p id="msg"></p></section>
+<div id="panel" hidden>
+<section><h2>Page des visiteurs</h2><textarea id="programme" rows="6" placeholder="Programme"></textarea>
+<label><input type="checkbox" id="live"> Séance en ligne active</label>
+<input id="lien" placeholder="Lien Meet ou Zoom (https://...)"><input id="code" placeholder="Code d’accès">
+<button id="save">Enregistrer</button><p id="etat"></p></section>
+<section><h2>Visiteurs (<span id="nb">0</span> en ligne)</h2><div class="table"><table><thead><tr><th>Nom</th><th>Entrée</th><th>Sortie</th></tr></thead><tbody id="lignes"></tbody></table></div></section>
+</div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script>
+<script>
+const $=i=>document.getElementById(i);
+const h=d=>new Date(d).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+async function liste(){const{data,error}=await db.from('visites').select('*').order('entree',{ascending:false}).limit(200);if(error)return;
+let n=0;$('lignes').replaceChildren(...data.map(v=>{const on=!v.sortie&&Date.now()-new Date(v.vu)<90000;if(on)n++;
+const tr=document.createElement('tr');for(const t of[v.nom,h(v.entree),on?'🟢 en ligne':h(v.sortie||v.vu)]){const td=document.createElement('td');td.textContent=t;tr.append(td)}return tr}));$('nb').textContent=n}
+async function ouvrir(){const{data:ok}=await db.rpc('est_admin');if(!ok)return $('msg').textContent='Ce compte n’est pas administrateur.';
+const{data}=await db.from('settings').select('*').single();if(!data)return $('msg').textContent='Lecture impossible.';
+for(const k of['programme','lien','code'])$(k).value=data[k];$('live').checked=data.live;$('login').hidden=true;$('panel').hidden=false;liste();setInterval(liste,15000)}
+$('co').onclick=async()=>{const{error}=await db.auth.signInWithPassword({email:$('mail').value,password:$('mdp').value});if(error)return $('msg').textContent='E-mail ou mot de passe incorrect.';ouvrir()};
+$('save').onclick=async()=>{const{error}=await db.from('settings').update({programme:$('programme').value,lien:$('lien').value.trim(),code:$('code').value.trim(),live:$('live').checked}).eq('id',1);$('etat').textContent=error?'Échec de l’enregistrement.':'Enregistré ✅'};
+db.auth.getSession().then(({data})=>data.session&&ouvrir());
+</script></body></html>

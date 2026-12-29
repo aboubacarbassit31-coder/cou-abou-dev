@@ -1,0 +1,22 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="style.css"><title>Vidéos avec l'IA - ABOU DEV</title></head><body>
+<header><h1>Créer des vidéos avec l’IA</h1><p>ABOU DEV</p></header><main>
+<section id="porte"><h2>Entrer</h2><p>Ton nom et tes heures d’entrée et de sortie sont enregistrés pour le suivi des participants.</p>
+<input id="nom" placeholder="Ton nom" maxlength="60"><button id="ok">J’accepte et j’entre</button></section>
+<div id="salle" hidden>
+<section><h2>Programme</h2><div id="prog"></div></section>
+<section id="direct" hidden><h2>🔴 Séance en ligne</h2><input id="code" placeholder="Code reçu après paiement"><button id="go">Voir le lien</button><p id="res"></p></section>
+</div><p id="err"></p></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script>
+<script>
+const $=i=>document.getElementById(i);let vid;
+const panne=()=>$('err').textContent='Connexion impossible. Réessaie.';
+async function charger(){const{data,error}=await db.rpc('page');if(error)return panne();$('err').textContent='';$('prog').textContent=data.programme;$('direct').hidden=!data.live;if(!data.live)$('res').textContent=''}
+const signal=s=>vid&&db.rpc('signal',{p_id:vid,p_sortie:s}).then(()=>{});
+$('ok').onclick=async()=>{const n=$('nom').value.trim();if(!n)return;$('ok').disabled=true;
+const{data,error}=await db.rpc('entrer',{p_nom:n});if(error){$('ok').disabled=false;return panne()}
+vid=data;$('porte').hidden=true;$('salle').hidden=false;charger();setInterval(()=>{signal(false);charger()},20000)};
+$('go').onclick=async()=>{const{data,error}=await db.rpc('rejoindre',{p_code:$('code').value});if(error)return panne();
+const r=$('res');r.textContent='';if(!data||!data.startsWith('https://'))return r.textContent='Code incorrect ou séance non disponible.';
+const a=document.createElement('a');a.href=data;a.target='_blank';a.rel='noopener';a.textContent='Rejoindre la séance';r.append(a)};
+addEventListener('pagehide',()=>signal(true));
+</script></body></html>

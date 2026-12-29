@@ -1,0 +1,10 @@
+body{font-family:system-ui,sans-serif;margin:0;background:#f4f1ff;color:#1d1b2e}
+header{background:#5b2be0;color:#fff;padding:24px 16px;text-align:center}
+main{max-width:700px;margin:auto;padding:16px}
+section{background:#fff;border-radius:14px;padding:18px;margin-bottom:14px}
+input,textarea,button{font:inherit;box-sizing:border-box;width:100%;padding:11px;margin:5px 0;border:1px solid #ccc;border-radius:8px}
+input[type=checkbox]{width:auto}
+button{background:#d93662;color:#fff;border:0;font-weight:700}
+#prog{white-space:pre-wrap}
+.table{overflow-x:auto}table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid #eee;text-align:left;white-space:nowrap}
+[hidden]{display:none}
